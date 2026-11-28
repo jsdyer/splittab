@@ -1,0 +1,148 @@
+[
+  {
+    "slug": "weekend-away",
+    "title": "Split a weekend trip when different people paid",
+    "description": "Alex paid $180 for lodging for three and Bea paid $60 for dinner for two. See how those expenses settle together.",
+    "details": [
+      "Lodging costs $60 each. Alex and Bea attended dinner, so each owes another $30. Cam’s share stays at $60.",
+      "Alex paid $180 and owes $90. Bea paid $60 and owes $90. Cam paid nothing and owes $60. Bea pays Alex $30 and Cam pays Alex $60."
+    ],
+    "values": [
+      [
+        "Alex",
+        "$180 paid",
+        "$90 share"
+      ],
+      [
+        "Bea",
+        "$60 paid",
+        "$90 share"
+      ],
+      [
+        "Cam",
+        "$0 paid",
+        "$60 share"
+      ]
+    ],
+    "state": {
+      "people": [
+        "Alex",
+        "Bea",
+        "Cam"
+      ],
+      "expenses": [
+        {
+          "name": "Lodging",
+          "amount": "180",
+          "payer": "Alex",
+          "participants": [
+            "Alex",
+            "Bea",
+            "Cam"
+          ]
+        },
+        {
+          "name": "Dinner",
+          "amount": "60",
+          "payer": "Bea",
+          "participants": [
+            "Alex",
+            "Bea"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "roommate-groceries",
+    "title": "Settle shared groceries when roommates take turns paying",
+    "description": "Two roommates split groceries and household supplies. One transfer settles both receipts.",
+    "details": [
+      "Mina spent $52.80 on groceries and Jo spent $18.40 on household supplies. The two receipts total $71.20, so each person owes $35.60.",
+      "Jo already covered $18.40. Paying Mina the remaining $17.20 leaves each roommate with the same net cost."
+    ],
+    "values": [
+      [
+        "Mina",
+        "$52.80 paid",
+        "$35.60 share"
+      ],
+      [
+        "Jo",
+        "$18.40 paid",
+        "$35.60 share"
+      ]
+    ],
+    "state": {
+      "people": [
+        "Mina",
+        "Jo"
+      ],
+      "expenses": [
+        {
+          "name": "Groceries",
+          "amount": "52.80",
+          "payer": "Mina",
+          "participants": [
+            "Mina",
+            "Jo"
+          ]
+        },
+        {
+          "name": "Household supplies",
+          "amount": "18.40",
+          "payer": "Jo",
+          "participants": [
+            "Mina",
+            "Jo"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "shared-dinner",
+    "title": "Split a dinner bill when the cents do not divide evenly",
+    "description": "See how a $50 restaurant bill can be shared between three people without losing a cent.",
+    "details": [
+      "There are 5,000 cents to divide. Each diner gets a base share of 1,666 cents, leaving two cents. The first two participating people in group order each take one more cent.",
+      "Ali paid the whole bill. Bo sends Ali $16.67 and Ren sends Ali $16.66. Ali’s final cost is $16.67. Enter the final receipt amount including any tax and tip you agreed to share."
+    ],
+    "values": [
+      [
+        "Ali",
+        "$50 paid",
+        "$16.67 share"
+      ],
+      [
+        "Bo",
+        "$0 paid",
+        "$16.67 share"
+      ],
+      [
+        "Ren",
+        "$0 paid",
+        "$16.66 share"
+      ]
+    ],
+    "state": {
+      "people": [
+        "Ali",
+        "Bo",
+        "Ren"
+      ],
+      "expenses": [
+        {
+          "name": "Dinner including tip",
+          "amount": "50",
+          "payer": "Ali",
+          "participants": [
+            "Ali",
+            "Bo",
+            "Ren"
+          ]
+        }
+      ]
+    }
+  }
+]

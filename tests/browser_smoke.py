@@ -1,74 +1,80 @@
-"""Exercise the built starter at a project subpath in Chromium."""
+"""Test the complete calculation and local storage workflow on a phone."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
 from pathlib import Path
-import shutil
-import tempfile
-import sys
 import threading
-from playwright.sync_api import sync_playwright
+
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from build import build
 
 
-class QuietHandler(SimpleHTTPRequestHandler):
+class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
 
-def main():
+def run():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=ROOT.parent))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}/{ROOT.name}/dist/"
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as temporary:
-        shutil.copytree(ROOT / "dist", Path(temporary) / "example-tool")
-        example = Path(temporary) / "preset-fixture"
-        example.mkdir()
-        shutil.copytree(ROOT / "web", example / "web")
-        shutil.copytree(ROOT / "examples/common-pages", example / "common-pages")
-        for name in ("tool.json", "README.md"):
-            shutil.copyfile(ROOT / name, example / name)
-        build(example)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temporary))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        try:
-            with sync_playwright() as p:
-                browser = p.chromium.launch()
-                page = browser.new_page(viewport={"width": 1280, "height": 1000})
-                errors = []
-                page.on("pageerror", lambda error: errors.append(str(error)))
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").input_value() == "Halifax\nLangley\nHalifax\nVancouver"
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert "1 duplicate removed" in page.locator("#status").inner_text()
-                page.locator("#input").fill('<img src=x onerror="alert(1)">\n<img src=x onerror="alert(1)">')
-                assert page.locator("#output").input_value() == '<img src=x onerror="alert(1)">'
-                assert page.locator("img").count() == 0
-                page.locator("#clear").click()
-                assert page.locator("#output").input_value() == ""
-                assert "Paste one item per line" in page.locator("#status").inner_text()
-                page.locator("#sample").click()
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
-                page.set_viewport_size({"width": 390, "height": 844})
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").bounding_box()["y"] < 844
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
-                page.goto(f"http://127.0.0.1:{server.server_port}/preset-fixture/dist/remove-duplicate-cities/")
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.locator("#input").fill("Surrey\nSurrey\nOttawa")
-                assert page.locator("#output").input_value() == "Surrey\nOttawa"
-                page.get_by_role("button", name="Restore example").click()
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                assert not errors, errors
-                browser.close()
-            print("Browser checks passed: project subpath, sample, clear, safe text and mobile layout")
-        finally:
-            server.shutdown()
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(executable_path=os.environ.get("COOLCODE_CHROMIUM"))
+            page = browser.new_page(viewport={"width": 390, "height": 844})
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.route("**/assets/tool-metrics.js", lambda route: route.fulfill(content_type="text/javascript", body=""))
+            page.on("dialog", lambda dialog: dialog.accept())
+            page.goto(url)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert page.locator("h1").count() == 1
+            assert page.evaluate("localStorage.length") == 0
+            requests = []
+            page.on("request", lambda request: requests.append(request.url))
+            assert page.locator("#person").bounding_box()["y"] < 844
+            assert page.locator("#add").is_disabled()
+            for name in ["Private payer", "Jo", "Cam"]:
+                page.locator("#person").fill(name)
+                page.get_by_role("button", name="Add person").click()
+            page.locator("#name").fill("Private receipt")
+            page.locator("#amount").fill("50")
+            page.locator("#add").click()
+            expect(page.locator("#transfers")).to_contain_text("Cam pays Private payer $16.66")
+            page.locator("#name").fill("Taxi")
+            page.locator("#amount").fill("12")
+            page.locator("#payer").select_option("Jo")
+            page.locator("#participants").get_by_label("Cam").uncheck()
+            page.locator("#add").click()
+            expect(page.locator("#transfers")).to_contain_text("Jo pays Private payer $10.67")
+            assert not requests and page.url == url
+            assert page.evaluate("localStorage.length") == 0
+            page.locator("#save").click()
+            page.reload()
+            expect(page.locator("#total")).to_have_text("$62.00")
+            page.locator("#records").get_by_role("button", name="Edit").last.click()
+            page.locator("#amount").fill("14")
+            page.locator("#add").click()
+            expect(page.locator("#total")).to_have_text("$64.00")
+            page.locator("#forget").click()
+            page.reload()
+            expect(page.locator("#total")).to_have_text("$0.00")
+            page.goto(url + "examples/roommate-groceries/")
+            expect(page.locator("main")).to_contain_text("$17.20")
+            page.get_by_role("link", name="Try these figures in Split Tab").click()
+            expect(page.locator("#transfers")).to_contain_text("Jo pays Mina $17.20")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+            page.set_viewport_size({"width": 1200, "height": 900})
+            page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
+            assert not errors, errors
+            browser.close()
+    finally:
+        server.shutdown()
 
 
 if __name__ == "__main__":
-    main()
+    run()

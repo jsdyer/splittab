@@ -1,16 +1,26 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "splittab",
+  "title": "Split Tab",
+  "description": "Enter who paid for shared expenses and who took part. See each person’s share and the transfers that settle the bill.",
+  "category": "money",
+  "tags": [
+    "bill splitting",
+    "shared expenses",
+    "roommates",
+    "trip costs",
+    "settle up"
+  ],
+  "icon": "receipt-text",
+  "url": "/splittab/",
+  "source": "https://github.com/jsdyer/splittab",
   "hosting": "project",
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "detail": "Shares and transfers are calculated from the names and expense amounts you enter."
+  },
+  "result_directory": {
+    "path": "examples/",
+    "title": "Shared expense examples"
   }
 }
