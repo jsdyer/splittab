@@ -8,6 +8,14 @@ Enter who paid for shared expenses and who took part. See each person’s share 
 Add the people sharing costs, then record each expense, its payer and the people sharing it. Shares use whole cents. Leftover cents go to participants in group order. The settlement combines balances across all expenses.
 <!-- /coolcode:guide -->
 
+## Split a bill
+
+Choose **Add several** to enter names in one go, separated by commas or line breaks. Use **One at a time** for a name that includes a comma. The group stays unchanged if a name is too long or appears twice. The order matters when the final cent cannot be divided evenly.
+
+For example, enter Alex, Bea and Cam. Enter $50 for a pizza order with all three sharing. The preview shows $16.67, $16.67 and $16.66 in that order. Untick Alex if Alex paid only for the other two people. Their shares change to $25 each.
+
+Choose **Add expense** to record the bill, then **See tab** to jump to the combined settlement. The preview is for one expense. Editing it changes the settlement only when you choose **Update expense**.
+
 ## Privacy and storage
 
 Personal entries are processed in memory. “Save on this device” explicitly stores a copy in this browser. New edits need to be saved again. “Delete saved copy” removes that copy. The current tab remains editable until you close or reload it. Names, bills and balances never appear in share links or network requests. The optional example link identifies only a published, fictional example. The shared CoolCode counter receives a tool visit.

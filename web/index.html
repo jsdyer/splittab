@@ -1,23 +1,99 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="{{DESCRIPTION}}">
-<title>Split shared expenses and see who owes whom · CoolCode</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>
-{{VISIT_COUNTER}}</head><body data-tool-id="{{TOOL_ID}}">
-<a class="skip" href="#main">Skip to content</a><header><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{{SOURCE_URL}}">Source code</a></header>
-<main id="main"><h1>{{TITLE}}</h1><p class="intro">{{DESCRIPTION}}</p>{{COMMITMENTS}}
-<p id="example" hidden></p><noscript>Enable JavaScript to enter your own figures, or <a href="./examples/">read the worked examples</a>.</noscript>
-
-<section><h2>Who’s sharing?</h2><p>Add the people in your group or <a href="?example=weekend-away">try a weekend trip</a>.</p>
-<form id="person-form"><div class="fields"><label>Person’s name<input id="person" maxlength="60" required placeholder="e.g. Alex"></label><button>Add person</button></div></form><ul class="records" id="people"></ul></section>
-<section><h2 id="form-title">Add an expense</h2><p id="instruction">Add at least two people to enter your first expense.</p>
-<form id="expense-form"><fieldset id="expense-fields" disabled><div class="fields"><label>What was it for?<input id="name" required maxlength="100" placeholder="e.g. Weekend groceries"></label><label>Total paid (CAD)<input id="amount" inputmode="decimal" pattern="[0-9]+([.][0-9]{1,2})?" maxlength="11" required placeholder="24.50"></label><label>Who paid?<select id="payer"></select></label></div>
-<fieldset><legend>Who shares this expense?</legend><div id="participants" class="checks"></div></fieldset>
-<div class="actions"><button id="add">Add expense</button><button class="secondary" id="cancel" type="button" hidden>Cancel edit</button></div></fieldset></form><ul class="records" id="records"></ul></section>
-<section><h2>Settle up</h2><div class="totals"><div><span>Group spending</span><strong id="total">$0.00</strong></div></div><p id="summary" role="status"></p>
-<ul class="records" id="transfers"></ul><h3>How each balance adds up</h3><ul class="records" id="balances"></ul>
-<p class="note">Prices include any tip and tax you want to share. Each expense is split equally between its selected participants. Any leftover cents go one at a time in group order.</p></section>
-
-<section><h2>Keep a copy</h2><p id="storage-status" role="status">Entries stay in this tab. Saving is optional.</p>
-<div class="actions"><button type="button" id="save" class="secondary">Save on this device</button><button id="forget" class="secondary" type="button">Delete saved copy</button></div></section>
-<section><h2>Worked examples</h2><p><a href="./examples/">Explore all examples</a> or <a href="/salestax/">calculate Canadian sales tax</a>.</p></section>
-<!-- common-use-links -->
-</main><footer><a href="https://coolcode.ca/">All CoolCode tools</a> · {{ISSUE_LINK}}</footer></body></html>
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <title>Split shared expenses and see who owes whom · CoolCode</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs?v=diner"></script>
+  {{VISIT_COUNTER}}
+</head>
+<body data-tool-id="{{TOOL_ID}}">
+<a class="skip" href="#main">Skip to content</a>
+<header><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{{SOURCE_URL}}">Source code</a></header>
+<main id="main">
+  <div class="mast">
+    <h1>{{TITLE}}</h1>
+    <p class="intro">{{DESCRIPTION}}</p>
+    <div class="about">{{COMMITMENTS}}</div>
+    <div class="pizza" aria-hidden="true"></div>
+  </div>
+  <p id="example" hidden></p>
+  <noscript>Enable JavaScript to enter your own figures, or <a href="./examples/">read the worked examples</a>.</noscript>
+  <div class="counter">
+    <div class="orders">
+      <section id="group" aria-labelledby="group-title">
+        <div class="split">
+          <h2 id="group-title">Who’s sharing?</h2>
+          <button type="button" id="mode" class="text-button" aria-controls="person-form">Add several</button>
+        </div>
+        <form id="person-form" autocomplete="off">
+          <div class="fields">
+            <label id="single-label">Person’s name<input id="person" maxlength="60" required placeholder="e.g. Alex"></label>
+            <label id="many-label" hidden>Names, one per line or separated by commas
+              <textarea id="many" rows="2" placeholder="Alex, Bea, Cam" required disabled></textarea>
+            </label>
+            <button id="join">Add person</button>
+          </div>
+        </form>
+        <ul class="records" id="people"></ul>
+        <p id="try"><a href="?example=weekend-away">Try a weekend trip</a> with sample figures.</p>
+      </section>
+      <section id="order" aria-labelledby="form-title">
+        <h2 id="form-title">Add an expense</h2>
+        <p id="instruction">Add at least two people to enter your first expense.</p>
+        <form id="expense-form" autocomplete="off">
+          <fieldset id="expense-fields" disabled>
+            <div class="fields">
+              <label>What was it for?<input id="name" required maxlength="100" placeholder="e.g. Pizza and drinks"></label>
+              <label>Total paid (CAD)<input id="amount" inputmode="decimal" pattern="[0-9]+([.][0-9]{1,2})?" maxlength="11" required placeholder="24.50"></label>
+              <label>Who paid?<select id="payer"></select></label>
+            </div>
+            <fieldset>
+              <legend>Who shares this expense?</legend>
+              <div id="participants" class="checks"></div>
+            </fieldset>
+            <div id="preview" hidden>
+              <h3>Shares for this expense</h3>
+              <ul class="records" id="shares" aria-live="polite" aria-atomic="true"></ul>
+            </div>
+            <div class="actions">
+              <button id="add">Add expense</button>
+              <button class="secondary" id="cancel" type="button" hidden>Cancel edit</button>
+              <button class="text-button" id="review" type="button" hidden>See tab</button>
+            </div>
+          </fieldset>
+        </form>
+        <ul class="records" id="records"></ul>
+      </section>
+    </div>
+    <div class="check">
+      <section class="receipt" id="receipt" aria-labelledby="settle" tabindex="-1">
+        <h2 id="settle">Settle up</h2>
+        <p id="tally">0 people · 0 expenses</p>
+        <div class="totals"><span>Group spending</span><strong id="total">$0.00</strong></div>
+        <p id="summary" role="status"></p>
+        <ul class="records" id="transfers"></ul>
+        <h3 id="balance-title">How each balance adds up</h3>
+        <ul class="records" id="balances"></ul>
+        <p class="note">Include any tip and tax in the amount paid. Each expense is split equally among the selected people. Leftover cents go one at a time in group order.</p>
+        <button class="text-button" id="back" type="button" hidden>Add another expense</button>
+      </section>
+      <section id="storage" aria-labelledby="storage-title">
+        <h2 id="storage-title">Keep a copy</h2>
+        <p id="storage-status" role="status">Entries stay in this tab. Saving is optional.</p>
+        <div class="actions">
+          <button type="button" id="save" class="secondary">Save on this device</button>
+          <button id="forget" class="text-button" type="button">Delete saved copy</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <section class="extras">
+    <h2>Worked examples</h2>
+    <p><a href="./examples/">Explore all examples</a> or <a href="/salestax/">calculate Canadian sales tax</a>.</p>
+  </section>
+  <!-- common-use-links -->
+</main>
+<footer><a href="https://coolcode.ca/">All CoolCode tools</a> · {{ISSUE_LINK}}</footer>
+</body></html>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { settle, validDraft, cents } from '../web/model.mjs';
+import { settle, validDraft, cents, namesToAdd } from '../web/model.mjs';
 import { readFileSync } from 'node:fs';
 const examples = JSON.parse(readFileSync(new URL('../web/examples.json', import.meta.url)));
 test('examples balance to the cent, including multi-payer and participation subsets', () => {
@@ -25,4 +25,14 @@ test('payer can cover another person and duplicate participants are rejected', (
   s.expenses[0].participants.push('constructor');
   assert.equal(validDraft(s),false);
   for (const bad of ['9.999','-3','1e4','0']) assert.throws(()=>cents(bad));
+});
+
+test('bulk entry preserves order and checks both existing and incoming names before adding', () => {
+  const group = ['Sam'];
+  assert.deepEqual(namesToAdd(group, ' Alex, Bea, \r\nCam, ', true), ['Alex', 'Bea', 'Cam']);
+  assert.deepEqual(namesToAdd(group, ' West, Max ', false), ['West, Max']);
+  for (const invalid of ['Jo, jo', 'Jo, SAM', ' , \n,', 'Jo, ' + 'a'.repeat(61)]) {
+    assert.throws(() => namesToAdd(group, invalid, true));
+  }
+  assert.deepEqual(group, ['Sam']);
 });

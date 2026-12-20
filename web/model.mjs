@@ -48,3 +48,16 @@ export function settle({people, expenses}) {
   }
   return {balances, transfers, total};
 }
+
+// Keep single-name entry literal, including commas. Validate a whole group before adding anyone.
+export function namesToAdd(existing, input, multiple) {
+  const names = (multiple ? input.split(/[,\r\n]/) : [input]).map(n => n.trim()).filter(Boolean);
+  if (!names.length) throw Error('Enter a name.');
+  const seen = new Set(existing.map(n => n.toLowerCase()));
+  for (const name of names) {
+    if (name.length > 60) throw Error('Use 60 characters or fewer per name.');
+    if (seen.has(name.toLowerCase())) throw Error(name + ' appears twice. Use a distinct name for each person.');
+    seen.add(name.toLowerCase());
+  }
+  return names;
+}
