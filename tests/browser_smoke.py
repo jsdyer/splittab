@@ -101,6 +101,21 @@ def run():
             page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
             page.set_viewport_size({"width": 1200, "height": 900})
             page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
+            page.evaluate("sessionStorage.setItem('coolcode:salestax:split', JSON.stringify({amount:'114.98', expires:Date.now()+60000}))")
+            page.goto(url + '#from-sales-tax')
+            expect(page.locator('#amount')).to_have_value('114.98')
+            expect(page.locator('#total')).to_have_text('$0.00')
+            assert page.evaluate("sessionStorage.getItem('coolcode:salestax:split')") is None
+            assert page.locator('#tax-link').get_attribute('target') == '_blank'
+            page.reload()
+            expect(page.locator('#amount')).to_have_value('')
+            expect(page.locator('#tax-note')).to_contain_text('unavailable')
+            page.evaluate("sessionStorage.setItem('coolcode:salestax:split', JSON.stringify({amount:'11.11', expires:1}))")
+            page.reload()
+            expect(page.locator('#amount')).to_have_value('')
+            page.goto(url + '#bc-example')
+            page.reload()
+            expect(page.locator('#amount')).to_have_value('112.00')
             assert not errors, errors
             browser.close()
     finally:

@@ -43,7 +43,31 @@ function expenseFields(payer = draft.people[0], participants = draft.people) {
   previewShares();
   el('instruction').textContent = draft.people.length < 2 ? 'Add at least two people to enter your first expense.' : 'Choose who paid and tick just the people sharing this cost.';
 }
+// A handoff is an unrecorded amount. Leave the active group and saved copy alone.
+function prepareTotal() {
+  const example = location.hash === '#bc-example';
+  if (location.search || (!example && location.hash !== '#from-sales-tax')) return;
+  const note = el('tax-note');
+  note.hidden = false;
+  try {
+    let amount = '112.00';
+    if (!example) {
+      const key = 'coolcode:salestax:split';
+      const item = JSON.parse(sessionStorage.getItem(key));
+      sessionStorage.removeItem(key);
+      if (!Number.isSafeInteger(item?.expires) || item.expires < Date.now()) throw Error();
+      amount = item.amount;
+    }
+    const value = cents(amount);
+    el('amount').value = amount;
+    note.textContent = (example ? 'BC example · ' : 'From Sales Tax · ') + money(value) +
+      ' including tax. Review Total paid and add any tip before you add the expense.';
+  } catch {
+    note.textContent = 'The total is unavailable. Enter it in Total paid or reopen the calculator.';
+  }
+}
 function clearForm() {
+  el('tax-note').hidden = true;
   editIndex = null;
   el('back').textContent = 'Add another expense';
   el('expense-form').reset();
@@ -146,7 +170,10 @@ el('expense-form').addEventListener('submit', event => {
   if (editIndex === null) draft.expenses.push(entry); else draft.expenses[editIndex] = entry;
   clearForm(); changed(); render(); el('name').focus();
 });
-el('amount').addEventListener('input', previewShares);
+el('amount').addEventListener('input', () => {
+  el('tax-note').hidden = true;
+  previewShares();
+});
 el('participants').addEventListener('change', previewShares);
 el('review').addEventListener('click', () => {
   el('receipt').focus({preventScroll:true});
@@ -155,4 +182,5 @@ el('review').addEventListener('click', () => {
 el('back').addEventListener('click', () => el('name').focus());
 for (const id of ['person','many','name','amount']) el(id).addEventListener('input', () => el(id).setCustomValidity(''));
 el('cancel').addEventListener('click', clearForm);
+prepareTotal();
 expenseFields(); render();
